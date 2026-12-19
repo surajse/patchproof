@@ -39,10 +39,12 @@ Last updated: 20 December 2026
 - [x] `PP-022`: Created `@patchproof/providers` with `TestSuggestionProvider` interface, strict Zod output schema (`SuggestedTestPatchSchema`, rejecting path traversal), `assertExplicitOptIn`, and `DisabledSuggestionProvider` default with unit tests.
 - [x] `PP-018` (fixture): Created minimal reproducible TypeScript fixture under `examples/minimal-ts/` with an intentional `>= 100` boundary test gap.
 - [x] `PP-019b`: Wired `patchproof report --input <stryker.json> --format <console|markdown|json>` in `@patchproof/cli` with unit tests.
+- [x] `PP-018` (real StrykerJS smoke benchmark): Ran StrykerJS v10.2.0 + `@stryker-mutator/vitest-runner` v10.2.0 on `examples/minimal-ts/src/pricing.ts` (Node v24.21.0, Windows, pnpm). Found explicit `"plugins": ["@stryker-mutator/vitest-runner"]` is required under pnpm strict isolation. Result: 7 generated, 6 killed, 1 survived (`EqualityOperator` at line 2: `>=` → `>`), 85.71% mutation score in 9s. Verified `node packages/cli/dist/bin.js report --input examples/minimal-ts/reports/mutation.json --format markdown` matches StrykerJS output.
 
-## Verification evidence (`PP-019b`, 20 December 2026)
+## Verification evidence (`PP-018` smoke benchmark, 20 December 2026)
 
-- `pnpm.cmd test` — exit 0 — see task output.
+- `pnpm.cmd exec stryker run examples/minimal-ts/stryker.config.json` — exit 0 — 7 mutants, 6 killed, 1 survived (`85.71%`), 9s.
+- `node packages/cli/dist/bin.js report --input examples/minimal-ts/reports/mutation.json --format markdown` — exit 0 — accurately reported `85.71%`, `7 of 7 generated`, and surviving `examples/minimal-ts/src/pricing.ts:2 — EqualityOperator`.
 
 ## Not completed
 

@@ -1,0 +1,15 @@
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "plugins": ["@stryker-mutator/vitest-runner"],
+  "testRunner": "vitest",
+  "mutate": ["examples/minimal-ts/src/pricing.ts"],
+  "vitest": {
+    "configFile": "examples/minimal-ts/vitest.config.ts"
+  },
+  "reporters": ["json", "clear-text"],
+  "jsonReporter": {
+    "fileName": "examples/minimal-ts/reports/mutation.json"
+  },
+  "concurrency": 1,
+  "tempDirName": ".stryker-tmp"
+}
