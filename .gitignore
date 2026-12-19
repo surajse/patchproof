@@ -4,6 +4,7 @@ build/
 coverage/
 .stryker-tmp/
 .patchproof/
+examples/*/reports/
 .env
 .env.*
 !.env.example
