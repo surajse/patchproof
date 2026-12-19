@@ -1,0 +1,23 @@
+version: 1
+scope:
+  include:
+    - "src/**/*.ts"
+  exclude:
+    - "**/*.generated.ts"
+    - "**/dist/**"
+    - "**/node_modules/**"
+execution:
+  testCommand: "pnpm test"
+  timeoutSeconds: 120
+mutation:
+  engine: "stryker-js"
+  maxMutants: 20
+  timeoutSeconds: 120
+  changedFilesOnly: true
+ai:
+  enabled: false
+  provider: "none"
+  sendSourceOnlyAfterExplicitOptIn: true
+report:
+  formats: ["console", "markdown", "json"]
+  status: "advisory"

@@ -1,0 +1,28 @@
+name: "PatchProof"
+description: "Check environment readiness and prepare transparent pull-request test-effectiveness reporting (never use pull_request_target with untrusted fork code)."
+author: "PatchProof contributors"
+
+inputs:
+  node-version:
+    description: "Node.js version to use when running PatchProof."
+    required: false
+    default: "20"
+  command:
+    description: "PatchProof CLI command to execute (v0.1 supports: doctor, --version, --help)."
+    required: false
+    default: "doctor"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ inputs.node-version }}
+
+    - name: Run PatchProof CLI
+      shell: bash
+      env:
+        PATCHPROOF_COMMAND: ${{ inputs.command }}
+      run: |
+        node "${{ github.action_path }}/../../packages/cli/dist/bin.js" "$PATCHPROOF_COMMAND"

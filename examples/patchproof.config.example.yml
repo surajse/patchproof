@@ -1,0 +1,24 @@
+# Illustrative v0.1 configuration. Validate actual key names against the implemented schema.
+version: 1
+scope:
+  include:
+    - "src/**/*.ts"
+  exclude:
+    - "**/*.generated.ts"
+    - "**/dist/**"
+    - "**/node_modules/**"
+execution:
+  testCommand: "pnpm test --run"
+  timeoutSeconds: 300
+mutation:
+  engine: "stryker-js"
+  maxMutants: 40
+  timeoutSeconds: 240
+  changedFilesOnly: true
+ai:
+  enabled: false
+  provider: "gemini"
+  sendSourceOnlyAfterExplicitOptIn: true
+report:
+  formats: ["markdown", "json"]
+  status: "advisory"

@@ -1,0 +1,21 @@
+# TEMPLATE ONLY. This action is not implemented or published in this blueprint.
+# Before production use, replace the placeholder with the released, immutable action SHA
+# and verify required permissions and fork-PR behavior against the actual implementation.
+name: PatchProof verification (template)
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+jobs:
+  patchproof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4 # Pin to an audited commit SHA in production.
+        with:
+          fetch-depth: 0
+      - name: Run PatchProof (placeholder)
+        run: |
+          echo "PatchProof Action is not implemented in this blueprint."
+          echo "Do not treat this workflow as a working product integration."
