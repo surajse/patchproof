@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import {
   EXIT_CODES,
@@ -57,6 +58,7 @@ export function runCli(
         "  patchproof doctor                                      Check local Node.js and Git environment",
         "  patchproof analyze --base <ref> [--head <ref>]         List scoped changed TypeScript files from git diff",
         "  patchproof report --input <file> [--format <fmt>]      Format a StrykerJS JSON report (console|markdown|json)",
+        "  patchproof verify --config <file> --report <file>      Run StrykerJS and emit a PatchProof report",
         "  patchproof --version                                   Print CLI version",
       ].join("\n"),
     );
@@ -142,6 +144,83 @@ export function runCli(
         durationMs: 0,
         exitCode: 0,
         summary: "Baseline run not executed by `patchproof report`.",
+      },
+      summary: normalized.summary,
+      mutants: normalized.mutants,
+      warnings: [],
+      disclaimer:
+        "Selected mutation outcomes only. Mutation score does not prove software is bug-free.",
+    };
+
+    if (format === "json") {
+      io.stdout(formatJsonReport(report));
+    } else if (format === "markdown") {
+      io.stdout(formatMarkdownReport(report));
+    } else {
+      io.stdout(formatConsoleReport(report));
+    }
+
+    return EXIT_CODES.SUCCESS;
+  }
+
+  if (command === "verify") {
+    const configPath = getArgValue(argv.slice(1), "--config");
+    const reportPath = getArgValue(argv.slice(1), "--report");
+    const format = getArgValue(argv.slice(1), "--format") ?? "markdown";
+
+    if (!configPath || !reportPath) {
+      io.stderr(
+        "Missing required flags: --config <stryker.config.json> --report <mutation.json>",
+      );
+      return EXIT_CODES.CONFIG_OR_USAGE_ERROR;
+    }
+
+    if (format !== "console" && format !== "markdown" && format !== "json") {
+      io.stderr(`Unsupported format: ${format} (expected console|markdown|json)`);
+      return EXIT_CODES.CONFIG_OR_USAGE_ERROR;
+    }
+
+    const startMs = Date.now();
+    const strykerBin = resolve(
+      process.cwd(),
+      "node_modules",
+      "@stryker-mutator",
+      "core",
+      "bin",
+      "stryker.js",
+    );
+    try {
+      execFileSync(process.execPath, [strykerBin, "run", configPath], {
+        stdio: ["ignore", "pipe", "pipe"],
+      });
+    } catch (error) {
+      io.stderr(`StrykerJS run failed: ${(error as Error).message}`);
+      return EXIT_CODES.MUTATION_ERROR;
+    }
+    const durationMs = Date.now() - startMs;
+
+    let rawJson: StrykerJsonReport;
+    try {
+      rawJson = JSON.parse(readFileSync(reportPath, "utf8")) as StrykerJsonReport;
+    } catch (error) {
+      io.stderr(`Failed to read StrykerJS report: ${(error as Error).message}`);
+      return EXIT_CODES.MUTATION_ERROR;
+    }
+
+    const normalized = normalizeStrykerReport(rawJson);
+    const report: PatchProofReport = {
+      schemaVersion: REPORT_SCHEMA_VERSION,
+      generatedAt: new Date().toISOString(),
+      toolVersion: PATCHPROOF_VERSION,
+      scope: {
+        filesAnalyzed: Object.keys(rawJson.files ?? {}),
+        filesExcluded: [],
+      },
+      baseline: {
+        status: "passed",
+        runner: "stryker-js",
+        durationMs,
+        exitCode: 0,
       },
       summary: normalized.summary,
       mutants: normalized.mutants,

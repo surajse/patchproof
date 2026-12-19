@@ -109,6 +109,14 @@ describe("CLI entrypoint", () => {
     expect(badFmt.err.join("\n")).toContain("Unsupported format");
   });
 
+  it("returns usage error on missing flags for verify", () => {
+    const missing = captureIo();
+    expect(runCli(["verify"], missing.io)).toBe(
+      EXIT_CODES.CONFIG_OR_USAGE_ERROR,
+    );
+    expect(missing.err.join("\n")).toContain("--config");
+  });
+
   it("returns usage error exit code for unknown commands", () => {
     const { err, io } = captureIo();
     expect(runCli(["nope"], io)).toBe(EXIT_CODES.CONFIG_OR_USAGE_ERROR);
